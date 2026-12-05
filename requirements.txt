@@ -12,4 +12,4 @@ sentence-transformers>=3.0.0
 # Vector index (src/services/vector_store.py); the app falls back to NumPy if FAISS cannot be imported.
 faiss-cpu>=1.8.0
 # Capped below 2.0 on purpose: check compatibility of the other packages before raising the cap.
-numpy>=1.26.0,<2.0.0
+numpy>=2.5.5,<3.0.0
