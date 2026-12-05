@@ -86,7 +86,7 @@ class VectorStore:
         elif not HAS_FAISS:
             npy_path = VECTOR_DIR / f"doc_{self.document_id}.npy"
             if npy_path.exists():
-                self._vectors = np.load(str(npy_path))
+                self._vectors = np.load(str(npy_path), allow_pickle=False)
 
     def add(self, chunk_ids: list[int], vectors: np.ndarray):
         """

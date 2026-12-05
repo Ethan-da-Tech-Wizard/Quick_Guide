@@ -21,7 +21,7 @@ from contextlib import asynccontextmanager
 # Third-party web stack: uvicorn is the ASGI server, FastAPI provides routing and
 # request validation, and the response classes below serve the SPA and the raw PDF.
 import uvicorn
-from fastapi import FastAPI, UploadFile, File, Query, HTTPException
+from fastapi import FastAPI, UploadFile, File, Query, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, HTMLResponse
 
@@ -76,6 +76,16 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    """Attach baseline browser security headers to all HTTP responses."""
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    return response
+
 # ── Static File Assets ────────────────────────────────────────────────────────
 
 # Absolute path to the bundled frontend (HTML/JS/CSS), resolved relative to this file
@@ -120,10 +130,10 @@ async def upload_document(file: UploadFile = File(...)):
     # unreadable, too many pages), so it maps to 400 rather than 500.
     except ValueError as e:
         raise HTTPException(400, str(e))
-    # Anything else is unexpected: log it server-side and surface a 500 to the client.
-    except Exception as e:
-        logger.error(f"Upload failed: {e}")
-        raise HTTPException(500, f"Upload failed: {str(e)}")
+    # Anything else is unexpected: log it server-side and surface a generic 500 to the client.
+    except Exception:
+        logger.exception("Upload failed")
+        raise HTTPException(500, "Upload failed due to an internal server error.")
 
 # List all documents, newest first (ordering is done in SQL by the service).
 @app.get("/api/documents")

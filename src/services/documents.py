@@ -101,6 +101,9 @@ def upload_and_ingest(filename: str, file_content: bytes) -> dict:
         pdf_path = PDF_DIR / f"{stem}_{counter}{suffix}"
         counter += 1
 
+    if not _is_within_pdf_dir(pdf_path):
+        raise ValueError("Invalid filename.")
+
     with open(pdf_path, "wb") as f:
         f.write(file_content)
 
@@ -217,7 +220,7 @@ def get_pdf_path(document_id: int) -> Path | None:
     row = conn.execute("SELECT file_path FROM documents WHERE id = ?", (document_id,)).fetchone()
     if row:
         path = Path(row["file_path"])
-        if path.exists():
+        if _is_within_pdf_dir(path) and path.exists():
             return path
     return None
 
@@ -234,9 +237,9 @@ def delete_document(document_id: int) -> bool:
     if not row:
         return False
 
-    # Step 2: Remove PDF binary from disk
+    # Step 2: Remove PDF binary from disk (confined to PDF_DIR)
     pdf_path = Path(row["file_path"])
-    if pdf_path.exists():
+    if _is_within_pdf_dir(pdf_path) and pdf_path.exists():
         pdf_path.unlink()
 
     # The vector index is not in SQLite, so it must be removed explicitly.
@@ -252,12 +255,26 @@ def delete_document(document_id: int) -> bool:
 
     return True
 
-# Whitelist filter: keep letters, digits and "._- ", drop everything else (including
-# / and \). The .pdf suffix is enforced so the stored name is always a PDF name.
-# Note isalnum() accepts non-ASCII letters, which are kept.
+def _is_within_pdf_dir(path: Path) -> bool:
+    """Returns True only if the resolved path resides inside PDF_DIR."""
+    try:
+        return path.resolve().is_relative_to(PDF_DIR.resolve())
+    except (OSError, ValueError):
+        return False
+
+# Whitelist filter: extract basename, keep letters, digits and "._- ", strip traversal
+# sequences and leading dots. The .pdf suffix is enforced so the stored name is always safe.
 def _safe_filename(filename: str) -> str:
     """Sanitizes user input to create a safe filesystem filename."""
-    safe = "".join(c for c in filename if c.isalnum() or c in "._- ")
-    if not safe.lower().endswith(".pdf"):
-        safe += ".pdf"
-    return safe
+    basename = Path(filename.replace("\\", "/")).name
+    safe = "".join(c for c in basename if c.isalnum() or c in "._- ")
+    if safe.lower().endswith(".pdf"):
+        stem = safe[:-4]
+    else:
+        stem = safe
+    while ".." in stem:
+        stem = stem.replace("..", ".")
+    stem = stem.strip(". ")
+    if not stem:
+        return "document.pdf"
+    return f"{stem}.pdf"

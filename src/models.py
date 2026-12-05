@@ -31,17 +31,26 @@ class HighlightCreate(BaseModel):
     """Payload specification for creating a persistent user highlight."""
     document_id: int
     # 1-indexed page number, matching the numbering used by chunks and PDF.js.
-    page_number: int
+    page_number: int = Field(..., ge=1, description="1-indexed PDF page number")
     # The exact text the user selected in the viewer; it is later re-searched on the page
     # to recover bounding boxes, so it is stored verbatim.
-    text_content: str
+    text_content: str = Field(..., min_length=1, description="Selected highlight text")
     # Default yellow matches the frontend's default highlight colour.
-    color: str = Field(default="#FFE066", description="Hex color code for annotation")
+    # Strict 6-digit hex pattern prevents CSS/HTML attribute injection when rendered.
+    color: str = Field(
+        default="#FFE066",
+        pattern=r"^#[0-9A-Fa-f]{6}$",
+        description="Hex color code for annotation",
+    )
 
 # Request body for PUT /api/highlights/{id}.
 class HighlightUpdate(BaseModel):
     """Payload specification for updating an existing highlight's color."""
-    color: str
+    color: str = Field(
+        ...,
+        pattern=r"^#[0-9A-Fa-f]{6}$",
+        description="Hex color code for annotation",
+    )
 
 # ── API Response Models ───────────────────────────────────────────────────────
 

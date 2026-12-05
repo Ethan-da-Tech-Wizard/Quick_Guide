@@ -506,11 +506,12 @@ function displayResults(results, query) {
 
   let html = '';
   results.forEach((r, i) => {
-    const scorePercent = Math.round(r.score * 100);
+    const scorePercent = Math.round(Number(r.score) * 100);
+    const pageNum = Number(r.page_number) || 1;
     html += `
-      <div class="qg-result-card" data-index="${i}" data-page="${r.page_number}">
+      <div class="qg-result-card" data-index="${i}" data-page="${pageNum}">
         <div class="qg-result-header">
-          <span class="qg-result-page">📄 Page ${r.page_number}</span>
+          <span class="qg-result-page">📄 Page ${pageNum}</span>
           <span class="qg-result-score">${scorePercent}% match</span>
         </div>
         <p class="qg-result-snippet">${escapeHtml(r.snippet)}</p>
@@ -890,13 +891,16 @@ async function loadSavedHighlights() {
 
     let html = '';
     highlights.forEach(h => {
+      const safeColor = /^#[0-9A-Fa-f]{6}$/.test(String(h.color || '')) ? h.color : '#FFE066';
+      const pageNum = Number(h.page_number) || 1;
+      const highlightId = Number(h.id) || 0;
       html += `
-        <div class="qg-result-card" data-page="${h.page_number}">
+        <div class="qg-result-card" data-page="${pageNum}">
           <div class="qg-result-header">
-            <span class="qg-result-page">📄 Page ${h.page_number}</span>
-            <button class="qg-btn-sm btn-delete-highlight" data-id="${h.id}" title="Delete highlight" style="color:var(--danger); border:none; background:transparent">✖</button>
+            <span class="qg-result-page">📄 Page ${pageNum}</span>
+            <button class="qg-btn-sm btn-delete-highlight" data-id="${highlightId}" title="Delete highlight" style="color:var(--danger); border:none; background:transparent">✖</button>
           </div>
-          <p class="qg-result-snippet" style="border-left: 4px solid ${h.color}; padding-left: 8px;">${escapeHtml(h.text_content)}</p>
+          <p class="qg-result-snippet" style="border-left: 4px solid ${safeColor}; padding-left: 8px;">${escapeHtml(h.text_content)}</p>
         </div>`;
     });
 
