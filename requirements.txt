@@ -8,7 +8,7 @@ aiofiles>=24.1.0
 # PDF text extraction (imported as fitz in src/services/pdf_parser.py). Note its AGPL / commercial dual license; see docs/LICENSE_REVIEW.md.
 PyMuPDF>=2.2
 # Sentence embedding model used for semantic search (src/services/embedder.py).
-sentence-transformers>=3.0.0
+sentence-transformers>=6.3.0
 # Vector index (src/services/vector_store.py); the app falls back to NumPy if FAISS cannot be imported.
 faiss-cpu>=1.16.0
 # Capped below 2.0 on purpose: check compatibility of the other packages before raising the cap.
