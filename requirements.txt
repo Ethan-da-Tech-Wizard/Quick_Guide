@@ -10,6 +10,6 @@ PyMuPDF>=2.2
 # Sentence embedding model used for semantic search (src/services/embedder.py).
 sentence-transformers>=3.0.0
 # Vector index (src/services/vector_store.py); the app falls back to NumPy if FAISS cannot be imported.
-faiss-cpu>=1.16.0
+faiss-cpu>=1.16.1
 # Capped below 2.0 on purpose: check compatibility of the other packages before raising the cap.
 numpy>=1.26.0,<2.0.0
