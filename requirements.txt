@@ -4,7 +4,7 @@ uvicorn[standard]>=0.55.0
 # Needed by FastAPI to parse multipart/form-data, i.e. PDF uploads.
 python-multipart>=0.0.9
 # Async file I/O helper. Nothing under src/ imports it directly today (it may be needed indirectly by the web stack).
-aiofiles>=24.1.0
+aiofiles>=25.1.0
 # PDF text extraction (imported as fitz in src/services/pdf_parser.py). Note its AGPL / commercial dual license; see docs/LICENSE_REVIEW.md.
 PyMuPDF>=2.2
 # Sentence embedding model used for semantic search (src/services/embedder.py).
