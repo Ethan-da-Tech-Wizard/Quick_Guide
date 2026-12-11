@@ -1,6 +1,6 @@
 # Web framework and ASGI server (src/main.py serves the API and the static UI).
 fastapi>=0.165.0
-uvicorn[standard]>=0.55.0
+uvicorn[standard]>=0.56.0
 # Needed by FastAPI to parse multipart/form-data, i.e. PDF uploads.
 python-multipart>=0.0.9
 # Async file I/O helper. Nothing under src/ imports it directly today (it may be needed indirectly by the web stack).
